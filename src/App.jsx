@@ -20,12 +20,12 @@ import Icon from './components/Icon';
 import Landing from './components/Landing';
 import Dashboard from './components/Dashboard';
 import ResumeList from './components/ResumeList';
-import Builder from './components/Builder';
-import Templates from './components/Templates';
+import ResumeBuilder from './components/ResumeBuilder';
+import TemplateSelector from './components/TemplateSelector';
 import AITools from './components/AITools';
 import JobMatching from './components/JobMatching';
 import ExportCenter from './components/ExportCenter';
-import Notifications from './components/Notifications';
+import NotificationPanel from './components/NotificationPanel';
 import AdminDashboard from './components/AdminDashboard';
 import Profile from './components/Profile';
 
@@ -279,12 +279,12 @@ export default function App() {
     switch (page) {
       case "dashboard": return <Dashboard onNavigate={goToPage} user={user}/>;
       case "resumes": return <ResumeList onNavigate={goToPage} user={user}/>;
-      case "builder": return <Builder user={user} initialResumeId={builderResumeId}/>;
-      case "templates": return <Templates onNavigate={goToPage}/>;
+      case "builder": return <ResumeBuilder user={user} initialResumeId={builderResumeId}/>;
+      case "templates": return <TemplateSelector onNavigate={goToPage}/>;
       case "ai": return <AITools user={user}/>;
       case "jobs": return <JobMatching user={user}/>;
       case "export": return <ExportCenter user={user}/>;
-      case "notifications": return <Notifications user={user} onUpdated={refreshUnreadCount}/>;
+      case "notifications": return <NotificationPanel user={user} onUpdated={refreshUnreadCount}/>;
       case "admin": return isAdmin ? <AdminDashboard user={user}/> : <Dashboard onNavigate={goToPage} user={user}/>;
       case "profile": return <Profile user={user} setUser={setUser} onLogout={handleLogout}/>;
       default: return <Dashboard onNavigate={goToPage} user={user}/>;

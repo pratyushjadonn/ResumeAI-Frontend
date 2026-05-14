@@ -17,6 +17,7 @@ import {
 } from "../api/client";
 import Icon from "./Icon";
 import ScoreRing from "./ScoreRing";
+import AtsScore from "./AtsScore";
 
 const PREVIEW_PROFILE_STORAGE_PREFIX = "resumeai_preview_profile_";
 
@@ -790,12 +791,12 @@ const Builder = ({ user, initialResumeId }) => {
               <div className="card-body">
                 <div className="form-row">
                   <div className="form-group">
-                    <label>Section Name</label>
-                    <input value={draftTitle} onChange={(event) => setDraftTitle(event.target.value)} placeholder="Section title" disabled={!activeSection} />
+                    <label htmlFor="builder-section-name">Section Name</label>
+                    <input id="builder-section-name" value={draftTitle} onChange={(event) => setDraftTitle(event.target.value)} placeholder="Section title" disabled={!activeSection} />
                   </div>
                   <div className="form-group">
-                    <label>Section Type</label>
-                    <select value={draftType} onChange={(event) => setDraftType(normalizeType(event.target.value))} disabled={!activeSection}>
+                    <label htmlFor="builder-section-type">Section Type</label>
+                    <select id="builder-section-type" value={draftType} onChange={(event) => setDraftType(normalizeType(event.target.value))} disabled={!activeSection}>
                       {SECTION_TYPES.map((type) => (
                         <option key={type} value={type}>{humanizeType(type)}</option>
                       ))}
@@ -804,7 +805,7 @@ const Builder = ({ user, initialResumeId }) => {
                 </div>
                 <div className="form-group">
                   <div className="flex items-center justify-between" style={{ marginBottom: 6 }}>
-                    <label style={{ marginBottom: 0 }}>Section Content</label>
+                    <label htmlFor="builder-section-content" style={{ marginBottom: 0 }}>Section Content</label>
                     <div style={{ display: "flex", gap: 6 }}>
                       <button
                         type="button"
@@ -826,7 +827,7 @@ const Builder = ({ user, initialResumeId }) => {
                       <button type="button" className="btn btn-ghost btn-sm" onClick={removeBullets} disabled={!activeSection}>Plain Text</button>
                     </div>
                   </div>
-                  <textarea rows={10} value={draftContent} onChange={(event) => setDraftContent(event.target.value)} disabled={!activeSection} placeholder="Write content here. Use '-' at line start for bullet points." />
+                  <textarea id="builder-section-content" rows={10} value={draftContent} onChange={(event) => setDraftContent(event.target.value)} disabled={!activeSection} placeholder="Write content here. Use '-' at line start for bullet points." />
                   {aiSectionError && <p style={{ color: "#dc2626", marginTop: 8, fontSize: 12 }}>{aiSectionError}</p>}
                 </div>
               </div>
@@ -868,9 +869,13 @@ const Builder = ({ user, initialResumeId }) => {
           <div className="grid-2">
             <div className="card">
               <div className="card-header"><h3>ATS Compatibility</h3></div>
-              <div className="card-body" style={{ textAlign: "center" }}>
-                <ScoreRing score={atsResult?.score || selectedResume?.atsScore || 0} size={100} />
-                <p className="text-sm text-muted mt-3">Run ATS check using current resume content.</p>
+              <div className="card-body">
+                <AtsScore
+                  score={atsResult?.score || selectedResume?.atsScore || 0}
+                  loading={atsLoading && !atsResult}
+                  error={atsError}
+                />
+                {!atsError && <p className="text-sm text-muted mt-3" style={{ textAlign: "center" }}>Run ATS check using current resume content.</p>}
               </div>
             </div>
             <div className="card">
@@ -883,7 +888,6 @@ const Builder = ({ user, initialResumeId }) => {
                 <button className="btn btn-primary w-full" onClick={onRunAts} disabled={atsLoading || !selectedResume}>
                   <Icon name="check" size={13} /> {atsLoading ? "Generating ATS Score..." : "Generate ATS Score"}
                 </button>
-                {atsError && <p style={{ color: "#dc2626", marginTop: 12, fontSize: 13 }}>{atsError}</p>}
                 {atsResult && <p style={{ color: COLORS.success, marginTop: 12, fontSize: 12 }}>ATS score saved to this resume.</p>}
                 {!!atsResult?.missingKeywords?.length && (
                   <div style={{ marginTop: 16 }}>

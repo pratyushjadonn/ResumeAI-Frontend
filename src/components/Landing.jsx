@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import Icon from "./Icon";
+import Login from "./Login";
+import Register from "./Register";
 
 const initialLogin = { email: "", password: "" };
 const initialSignup = { fullName: "", email: "", password: "" };
@@ -144,43 +146,27 @@ const Landing = ({
   const renderAuthForm = () => {
     if (mode === "login") {
       return (
-        <>
-          <div className="form-group">
-            <label>Email</label>
-            <input value={loginForm.email} onChange={(e) => setLoginForm((f) => ({ ...f, email: e.target.value }))} placeholder="you@example.com" />
-          </div>
-          <div className="form-group">
-            <label>Password</label>
-            <input type="password" value={loginForm.password} onChange={(e) => setLoginForm((f) => ({ ...f, password: e.target.value }))} placeholder="Enter your password" />
-          </div>
-          <button className="btn btn-ghost w-full" style={{ justifyContent: "flex-start", paddingLeft: 0 }} onClick={() => setView("FORGOT")} type="button">
-            Forgot password?
-          </button>
-          <button className="btn btn-primary w-full" onClick={submitLogin} disabled={authLoading}>
-            {authLoading ? "Signing in..." : "Sign In"}
-          </button>
-        </>
+        <Login
+          form={loginForm}
+          onFormChange={setLoginForm}
+          onSubmit={submitLogin}
+          onForgotPassword={() => setView("FORGOT")}
+          onGoogleLogin={onGoogleLogin}
+          loading={authLoading}
+          error={authError}
+          showOAuth={false}
+        />
       );
     }
 
     return (
-      <>
-        <div className="form-group">
-          <label>Full Name</label>
-          <input value={signupForm.fullName} onChange={(e) => setSignupForm((f) => ({ ...f, fullName: e.target.value }))} placeholder="John Doe" />
-        </div>
-        <div className="form-group">
-          <label>Email</label>
-          <input value={signupForm.email} onChange={(e) => setSignupForm((f) => ({ ...f, email: e.target.value }))} placeholder="you@example.com" />
-        </div>
-        <div className="form-group">
-          <label>Password</label>
-          <input type="password" value={signupForm.password} onChange={(e) => setSignupForm((f) => ({ ...f, password: e.target.value }))} placeholder="Choose a password" />
-        </div>
-        <button className="btn btn-primary w-full" onClick={submitSignup} disabled={authLoading}>
-          {authLoading ? "Creating account..." : "Create Account"}
-        </button>
-      </>
+      <Register
+        form={signupForm}
+        onFormChange={setSignupForm}
+        onSubmit={submitSignup}
+        loading={authLoading}
+        error={authError}
+      />
     );
   };
 
@@ -255,7 +241,7 @@ const Landing = ({
       <>
         {renderAuthForm()}
         <div className="divider"><span>or continue with</span></div>
-        <button className="btn btn-secondary w-full oauth-btn" onClick={onGoogleLogin} disabled={authLoading}>
+        <button className="btn btn-secondary w-full oauth-btn" onClick={onGoogleLogin} disabled={authLoading} type="button">
           <Icon name="google" size={18} /> Continue with Google
         </button>
       </>
@@ -308,7 +294,7 @@ const Landing = ({
 
             <div className="auth-card-body">
               {renderBody()}
-              {(authError || localError) && <p className="auth-error">{localError || authError}</p>}
+              {view !== "AUTH" && (authError || localError) && <p className="auth-error">{localError || authError}</p>}
               {authMessage && <p style={{ color: "#86efac", marginTop: 14, fontSize: 13 }}>{authMessage}</p>}
             </div>
           </div>
